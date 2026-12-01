@@ -11,7 +11,13 @@
       "Bash(git show:*)",
       "Bash(ls:*)",
       "Bash(rg:*)",
-      "Bash(fd:*)"
+      "Bash(fd:*)",
+      "mcp__maxicom__list_instances",
+      "mcp__maxicom__status",
+      "mcp__maxicom__get_screen",
+      "mcp__maxicom__read_output",
+      "mcp__maxicom__wait_for",
+      "mcp__maxicom__query"
     ],
     "deny": [
       "Bash(git commit:*)",

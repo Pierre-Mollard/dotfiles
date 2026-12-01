@@ -8,5 +8,11 @@
         "apiKey": "{env:GEMINI_API_KEY}"
       }
     }
+  },
+  "mcp": {
+  "maxicom": {
+     "type": "local",
+     "command": ["maxicom", "mcp"]
+   }
   }
 }
