@@ -4,4 +4,5 @@ return {
 	require("plugins.snacks"),
 	require("plugins.which-key"),
 	require("plugins.bufferline"),
+	require("plugins.tmux"),
 }

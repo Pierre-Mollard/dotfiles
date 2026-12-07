@@ -73,3 +73,28 @@ set omnifunc=syntaxcomplete#Complete
 autocmd FileType c,cpp setlocal omnifunc=ccomplete#Complete
 let mapleader = ' '
 
+
+" C-h/j/k/l: move between vim splits, and to the tmux pane beyond the last split
+" (same keys as nvim's vim-tmux-navigator, see is_vim in .tmux.conf)
+function! s:Navigate(dir) abort
+  let l:nr = winnr()
+  execute 'wincmd ' . a:dir
+  if winnr() == l:nr && !empty($TMUX)
+    let l:flag = {'h': '-L', 'j': '-D', 'k': '-U', 'l': '-R', 'p': '-l'}[a:dir]
+    silent call system('tmux select-pane -t ' . shellescape($TMUX_PANE) . ' ' . l:flag)
+  endif
+endfunction
+nnoremap <silent> <C-h> :call <SID>Navigate('h')<CR>
+nnoremap <silent> <C-j> :call <SID>Navigate('j')<CR>
+nnoremap <silent> <C-k> :call <SID>Navigate('k')<CR>
+nnoremap <silent> <C-l> :call <SID>Navigate('l')<CR>
+nnoremap <silent> <C-\> :call <SID>Navigate('p')<CR>
+
+" Title "vim" while running, so tmux sends it C-h/j/k/l even inside a container
+if exists('*echoraw')
+  augroup tmux_title_marker
+    autocmd!
+    autocmd VimEnter,VimResume * call echoraw("\e]2;vim\e\\")
+    autocmd VimLeavePre,VimSuspend * call echoraw("\e]2;\e\\")
+  augroup END
+endif

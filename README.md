@@ -151,6 +151,11 @@ docker run -it \
   your-dev-image
 ```
 
+Pane navigation (C-h/j/k/l) from a container shell works without this. The socket is only needed
+so nvim inside the container can hand over to tmux when it reaches its edge split.
+It also needs a `tmux` binary in the image. `TMUX_PANE` changes with every pane, so with
+`docker exec` pass it again each time: `docker exec -it -e TMUX -e TMUX_PANE <container> bash`
+
 TODO: sync the theme of all stuffs
 
 - WEZTERM (theme)
