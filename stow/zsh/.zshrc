@@ -154,6 +154,18 @@ if command -v fzf >/dev/null 2>&1; then
   elif [[ -f /usr/share/doc/fzf/examples/key-bindings.zsh ]]; then
     source /usr/share/doc/fzf/examples/key-bindings.zsh
   fi
+  # Tokyo Night colours (from folke/tokyonight's fzf extra). bg:-1 keeps the
+  # terminal background, so it follows tmux's transparent mode (prefix + a).
+  # Arrow, marks and spinner use the tmux theme accent (orange in Tokyo Night),
+  # read when the shell starts: a theme picked with prefix + T shows in new shells
+  fzf_accent="#ff9e64"
+  [[ -n $TMUX ]] && fzf_accent=$(tmux show-option -gqv @pmo_accent_primary 2>/dev/null)
+  [[ -n $fzf_accent ]] || fzf_accent="#ff9e64"
+  export FZF_DEFAULT_OPTS="--color=bg+:#283457,bg:-1,gutter:-1,fg:#c0caf5 \
+--color=hl:#2ac3de,hl+:#2ac3de,query:#c0caf5:regular,prompt:#2ac3de \
+--color=pointer:$fzf_accent,marker:$fzf_accent,spinner:$fzf_accent,info:#545c7e \
+--color=border:#27a1b9,scrollbar:#27a1b9,header:#ff9e64,separator:#ff9e64"
+  unset fzf_accent
   # fd lists files faster and skips .gitignore'd ones
   if command -v fd >/dev/null 2>&1; then
     export FZF_CTRL_T_COMMAND='fd --type f --hidden --exclude .git'
