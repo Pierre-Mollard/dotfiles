@@ -107,8 +107,9 @@ compdef _files source .
 # Vi motions
 export ZVM_CURSOR_STYLE_ENABLED=false
 bindkey -v
-# Type 'jj' quickly in insert mode to switch to Vim Normal mode
-bindkey -M viins 'jj' vi-cmd-mode
+# Esc switches to Normal mode at once (10ms instead of 0.4s). Only keys that are
+# both bound alone and start a longer binding wait for this, like Esc and arrows
+KEYTIMEOUT=1
 
 # Avoid typing lag
 ZSH_AUTOSUGGEST_USE_ASYNC=1
@@ -144,6 +145,22 @@ bindkey '^A' beginning-of-line                   # Ctrl+A to go to start of line
 bindkey '^E' end-of-line                         # Ctrl+E to go to end of line
 bindkey '^W' backward-kill-word                  # Ctrl+W to delete previous
 
+# fzf: Ctrl+R fuzzy history, Ctrl+T insert a file path, Alt+C cd into a folder.
+# After the bindings above so it replaces their Ctrl+R. fzf 0.48+ has --zsh,
+# older ones (Debian/Ubuntu package) ship the same script as a file
+if command -v fzf >/dev/null 2>&1; then
+  if fzf --zsh >/dev/null 2>&1; then
+    source <(fzf --zsh)
+  elif [[ -f /usr/share/doc/fzf/examples/key-bindings.zsh ]]; then
+    source /usr/share/doc/fzf/examples/key-bindings.zsh
+  fi
+  # fd lists files faster and skips .gitignore'd ones
+  if command -v fd >/dev/null 2>&1; then
+    export FZF_CTRL_T_COMMAND='fd --type f --hidden --exclude .git'
+    export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
+  fi
+fi
+
 alias refresh="source ~/.zshrc"
 alias ll='ls -alF'
 alias la='ls -A'
@@ -151,11 +168,16 @@ alias l='ls -CF'
 alias gg="~/projects/dotfiles/scripts/tmux_basic_session.sh"
 alias help_hyprland="~/projects/dotfiles/scripts/help_hyprland.zh"
 
-export VISUAL=vim
-export EDITOR="$VISUAL"
-export GIT_EDITOR=vim
-
 export PATH="$PATH:/opt/nvim-linux-x86_64/bin"
+
+# nvim when installed (after the PATH line above that may add it), else vim
+if command -v nvim >/dev/null 2>&1; then
+  export VISUAL=nvim
+else
+  export VISUAL=vim
+fi
+export EDITOR="$VISUAL"
+export GIT_EDITOR="$VISUAL"
 
 # Source keys (not in dotfile conf)
 [[ -f ~/.zkeys ]] && source ~/.zkeys

@@ -20,3 +20,11 @@ dir="$HOME/.local/share/nvim-lite/site/pack/colors/start/tokyonight.nvim/"
 if [ -d $dir ] && [ -z "$(ls -A "$dir")" ]; then
   git clone https://github.com/folke/tokyonight.nvim "$dir"
 fi
+
+# tmux session save/restore plugins, loaded by .tmux.conf when present
+for plugin in tmux-resurrect tmux-continuum; do
+  dir="$HOME/.local/share/tmux/plugins/$plugin"
+  if [ ! -d "$dir" ]; then
+    git clone --depth 1 "https://github.com/tmux-plugins/$plugin" "$dir"
+  fi
+done
