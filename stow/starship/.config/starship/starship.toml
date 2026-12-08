@@ -4,25 +4,17 @@ palette = "tokyo-night-cyan"
 add_newline = false
 command_timeout = 1000
 
-format = """\
-[ ](bg:accent fg:black)$os${custom.os_version}$container$hostname\
-[](fg:accent bg:bg_highlight)$directory\
-[](fg:bg_highlight bg:bg)$git_branch$cmd_duration\
-$line_break$character"""
+# One line, single-space separated: modules before the path carry a trailing
+# space, modules after it a leading one, so every profile starts flush. The prompt symbol is
+# appended by prompt.zsh, which also picks it by vi mode and exit status.
+format = "$container$os${custom.os_version}$hostname$directory$git_branch$cmd_duration$sudo"
 
-# The zsh renderer tries these in order when the first line would wrap.
+# The zsh renderer tries these in order when the line would wrap, and falls
+# back to the bare symbol when none fits.
 [profiles]
-no_git = """\
-[ ](bg:accent fg:black)$os${custom.os_version}$container$hostname\
-[](fg:accent bg:bg_highlight)$directory\
-[](fg:bg_highlight bg:bg)$cmd_duration$line_break$character"""
-no_os = """\
-[ ](bg:accent fg:black)$hostname\
-[](fg:accent bg:bg_highlight)$directory\
-[](fg:bg_highlight bg:bg)$cmd_duration$line_break$character"""
-directory = """\
-$directory[](fg:bg_highlight bg:bg)$cmd_duration$line_break$character"""
-arrow = "$character"
+no_git = "$container$os${custom.os_version}$hostname$directory$cmd_duration$sudo"
+no_os = "$container$hostname$directory$cmd_duration$sudo"
+directory = "$directory$cmd_duration$sudo"
 
 [palettes.tokyo-night-cyan]
 blue = '#7aa2f7'
@@ -36,16 +28,16 @@ bg_highlight = '#292e42'
 fg = '#c0caf5'
 black = '#090c0c'
 accent = '#2ac3de'
+comment = '#737aa2'
 
 [custom.os_version]
 command = "awk -F= '/^VERSION_ID=/{gsub(/\"/,\"\",$2); print $2}' /etc/os-release"
 when = "test -f /etc/os-release"
-style = "bg:accent fg:black"
-format = '[$output ]($style)'
+format = '[$output ](fg:comment)'
 
 [os]
 disabled = false
-format = '[$symbol](bg:accent fg:black)'
+format = '[$symbol](fg:comment)'
 
 [os.symbols]
 Arch = "󰣇 "
@@ -63,39 +55,37 @@ Mint = "󰣭 "
 Windows = "󰍲 "
 Linux = "󰌽 "
 
+[container]
+disabled = false
+format = '[󰏖 $name ](fg:green)'
+
 [hostname]
 ssh_only = false
 trim_at = '.'
-format = '[$hostname ](bg:accent fg:black)'
-
-# Keep container identity beside the OS, and collapse them together.
-[container]
-disabled = false
-style = "bg:accent fg:black"
-symbol = "󰏖"
-format = '[$symbol $name ]($style)'
+# Hidden in containers: prompt.zsh exports DOTFILES_IN_CONTAINER there.
+detect_env_vars = ['!DOTFILES_IN_CONTAINER']
+format = '[$hostname ](fg:magenta)'
+# Short names for known machines, e.g. { "LIWIN" = "wsl" }.
+aliases = {}
 
 [directory]
-style = "bg:bg_highlight fg:fg"
-format = "[ $path ]($style)"
+format = '[$path$read_only](bold fg:blue)'
+home_symbol = "~"
 truncation_length = 3
 truncation_symbol = "…/"
+truncate_to_repo = false
+read_only = " "
 
 [git_branch]
-style = "fg:magenta bg:bg"
-format = '[ $branch]($style)'
+symbol = ""
+format = ' [$symbol $branch](fg:cyan)'
+
+# Thin key while sudo credentials are cached (checked with `sudo -n true`).
+[sudo]
+disabled = false
+symbol = ""
+format = ' [$symbol](fg:red)'
 
 [cmd_duration]
 min_time = 3000
-style = "fg:yellow bg:bg"
-format = '[ $duration]($style)'
-
-# Also usable without the zsh renderer. The renderer preserves each mode's
-# shape on failure, and detects ZLE visual/overwrite state explicitly.
-[character]
-success_symbol = '[❯](bold green)'
-error_symbol = '[❯](bold red)'
-vimcmd_symbol = '[❮](bold accent)'
-vimcmd_visual_symbol = '[◆](bold magenta)'
-vimcmd_replace_symbol = '[▶](bold yellow)'
-vimcmd_replace_one_symbol = '[▶](bold yellow)'
+format = ' [$duration](fg:yellow)'

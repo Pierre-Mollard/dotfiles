@@ -81,11 +81,11 @@ bindkey "^[OA" up-line-or-beginning-search
 bindkey "^[[B" down-line-or-beginning-search
 bindkey "^[OB" down-line-or-beginning-search
 
-# Edit-command-line : Ctrl-X Ctrl-E (or 'v' in vi mode) to enter commands with $EDITOR
+# Edit-command-line : Ctrl-X Ctrl-E (or 'V' in vi normal mode) to enter commands with $EDITOR
 autoload -Uz edit-command-line
 zle -N edit-command-line
 bindkey '^X^E' edit-command-line
-bindkey -M vicmd 'v' edit-command-line
+bindkey -M vicmd 'V' edit-command-line
 
 # Tab completion with interactive tab selection
 zmodload zsh/complist
@@ -198,10 +198,16 @@ if command -v fzf >/dev/null 2>&1; then
   fi
 fi
 
-alias refresh="source ~/.zshrc"
-alias ll='ls -alF'
-alias la='ls -A'
-alias l='ls -CF'
+alias refresh="exec zsh"
+if command -v lsd >/dev/null 2>&1; then
+  alias ll='lsd -la'
+  alias la='lsd -a'
+  alias l='lsd'
+else
+  alias ll='ls -alF'
+  alias la='ls -A'
+  alias l='ls -CF'
+fi
 alias gg="~/projects/dotfiles/scripts/tmux_basic_session.sh"
 alias help_hyprland="~/projects/dotfiles/scripts/help_hyprland.zh"
 
@@ -219,7 +225,11 @@ export GIT_EDITOR="$VISUAL"
 # Source keys (not in dotfile conf)
 [[ -f ~/.zkeys ]] && source ~/.zkeys
 
-eval "$(starship init zsh)"
+# Init once per shell: re-running it (e.g. `refresh`) makes Starship wrap its own
+# zle-keymap-select widget, which then recurses until FUNCNEST on the next Esc.
+if (( ! ${+functions[starship_zle-keymap-select]} )); then
+  eval "$(starship init zsh)"
+fi
 source "$HOME/.config/starship/prompt.zsh"
 
 # opencode
