@@ -7,7 +7,7 @@ sudo pacman -S --needed \
   base-devel cmake ninja gdb \
   clang rust rust-analyzer \
   neovim git ripgrep fd tree-sitter-cli \
-  bat git-delta difftastic \
+  bat git-delta difftastic starship \
   curl unzip nodejs npm
 
 # base-devel includes GCC, Make and pkgconf; rust includes Cargo and rustfmt.

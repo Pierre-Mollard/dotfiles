@@ -33,6 +33,14 @@ return {
         ["copying.md"] = { glyph = "", hl = "MiniIconsYellow" },
         ["copying.txt"] = { glyph = "", hl = "MiniIconsYellow" },
       },
+      -- PTUScript (RTRT test scripts): green test tube, nf-md-test_tube (U+F0668).
+      -- By extension (file explorer, pickers) and by filetype (statusline, buffers).
+      extension = {
+        ptu = { glyph = "󰙨", hl = "MiniIconsGreen" },
+      },
+      filetype = {
+        ptuscript = { glyph = "󰙨", hl = "MiniIconsGreen" },
+      },
     },
   },
 }

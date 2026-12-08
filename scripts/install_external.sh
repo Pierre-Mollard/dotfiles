@@ -63,7 +63,27 @@ rustup component add rust-analyzer rust-src rustfmt clippy
 ## cargo rather than apt: apt has an old delta and no difftastic, and this works on any distro.
 cargo install --locked bat git-delta difftastic
 
-## LS_COLORS theme
-apt install vivid
+## Tree-sitter CLI: nvim-treesitter (main) needs >= 0.26.1 to build parsers, apt's is too old
+cargo install --locked tree-sitter-cli
+
+## LS_COLORS theme (cargo: no sudo, any distro, and a vivid with the tokyonight themes)
+cargo install --locked vivid
+
+## ls replacement (ls, l, ll, la in .zshrc/.zprofile), colors from LS_COLORS + stow package lsd
+cargo install --locked lsd
+
+## Prompt (starship.toml + prompt.zsh in stow package starship)
+cargo install --locked starship
+
+## Fuzzy finder: official user-mode install, not apt (Ubuntu's fzf is too old for `fzf --zsh`).
+## Not a cargo crate (Go). The binary is linked into ~/.local/bin, ahead of /usr/bin in PATH.
+if [ -d "$HOME/.fzf" ]; then
+  git -C "$HOME/.fzf" pull --ff-only
+else
+  git clone --depth 1 https://github.com/junegunn/fzf.git "$HOME/.fzf"
+fi
+"$HOME/.fzf/install" --bin
+mkdir -p "$HOME/.local/bin"
+ln -sf "$HOME/.fzf/bin/fzf" "$HOME/.local/bin/fzf"
 
 echo "==> Installation complete!"
