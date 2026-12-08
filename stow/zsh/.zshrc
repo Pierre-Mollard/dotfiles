@@ -145,6 +145,31 @@ bindkey '^A' beginning-of-line                   # Ctrl+A to go to start of line
 bindkey '^E' end-of-line                         # Ctrl+E to go to end of line
 bindkey '^W' backward-kill-word                  # Ctrl+W to delete previous
 
+# Readline (bash) editing keys that vi Insert mode lacks. bash reads these
+# from /etc/inputrc, zsh doesn't. emacs-*-word stops at word ends like bash
+for keymap in viins vicmd; do
+  bindkey -M $keymap '^[[1;5D' emacs-backward-word # Ctrl+Left
+  bindkey -M $keymap '^[[1;5C' emacs-forward-word  # Ctrl+Right
+  bindkey -M $keymap '^[[1;3D' emacs-backward-word # Alt+Left
+  bindkey -M $keymap '^[[1;3C' emacs-forward-word  # Alt+Right
+  bindkey -M $keymap '^[[H' beginning-of-line      # Home
+  bindkey -M $keymap '^[OH' beginning-of-line
+  bindkey -M $keymap '^[[F' end-of-line            # End
+  bindkey -M $keymap '^[OF' end-of-line
+  bindkey -M $keymap '^[[3;5~' kill-word           # Ctrl+Delete
+done
+bindkey '^?' backward-delete-char # Backspace past where Insert mode started
+bindkey '^H' backward-delete-char
+bindkey '^U' backward-kill-line   # Ctrl+U delete to start of line
+bindkey '^K' kill-line            # Ctrl+K delete to end of line
+bindkey '^Y' yank                 # Ctrl+Y paste what Ctrl+U/K/W deleted
+bindkey '^[b' emacs-backward-word # Alt+B
+bindkey '^[f' emacs-forward-word  # Alt+F
+bindkey '^[d' kill-word           # Alt+D delete next word
+bindkey '^[.' insert-last-word    # Alt+. last argument of previous command
+# Word motions stop at '/' like bash (zsh's default treats a path as one word)
+WORDCHARS=${WORDCHARS//\/}
+
 # fzf: Ctrl+R fuzzy history, Ctrl+T insert a file path, Alt+C cd into a folder.
 # After the bindings above so it replaces their Ctrl+R. fzf 0.48+ has --zsh,
 # older ones (Debian/Ubuntu package) ship the same script as a file
