@@ -12,6 +12,22 @@ set autoindent
 set scrolloff=5
 set sidescrolloff=5
 
+" PTUScript (RTRT *.ptu): syntax plugin in the vim/ folder of tree-sitter-ptuscript.
+" The local checkout when present, else the copy cloned by scripts/install.sh.
+" Its ftdetect/ is only read when filetype detection starts: on Debian/Ubuntu the
+" system /etc/vim/vimrc already started it before this file, so load it here too.
+for s:dir in ['~/projects/tree-sitter-ptuscript/vim', '~/.local/share/tree-sitter-ptuscript/vim']
+  if isdirectory(expand(s:dir))
+    execute 'set runtimepath+=' . fnameescape(expand(s:dir))
+    if exists('g:did_load_filetypes')
+      augroup filetypedetect
+        runtime! ftdetect/ptuscript.vim
+      augroup END
+    endif
+    break
+  endif
+endfor
+
 syntax on
 set mouse=a
 set termguicolors      " Add this for truecolor if terminal supports

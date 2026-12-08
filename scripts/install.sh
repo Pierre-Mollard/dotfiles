@@ -25,3 +25,14 @@ dir="$HOME/.local/share/nvim-lite/site/pack/colors/start/tokyonight.nvim/"
 if [ -d $dir ] && [ -z "$(ls -A "$dir")" ]; then
   git clone https://github.com/folke/tokyonight.nvim "$dir"
 fi
+
+# PTUScript syntax for Vim (vim/ folder of tree-sitter-ptuscript, loaded by .vimrc).
+# Only when there is no local checkout in ~/projects; Neovim installs its parser by itself.
+ptu_dir="$HOME/.local/share/tree-sitter-ptuscript"
+if [ ! -d "$HOME/projects/tree-sitter-ptuscript" ]; then
+  if [ -d "$ptu_dir/.git" ]; then
+    git -C "$ptu_dir" pull --ff-only
+  else
+    git clone --depth 1 https://github.com/Pierre-Mollard/tree-sitter-ptuscript "$ptu_dir"
+  fi
+fi

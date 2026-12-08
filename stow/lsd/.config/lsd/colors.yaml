@@ -12,13 +12,13 @@ permission:
   context: "#7dcfff"
 date:
   hour-old: "#c0caf5"
-  day-old: "#a9b1d6"
-  older: "#737aa2"
+  day-old: "#7aa2f7"
+  older: "#565f89"
 size:
   none: "#565f89"
   small: "#9ece6a"
   medium: "#e0af68"
-  large: "#ff9e64"
+  large: "#f7768e"
 inode:
   valid: "#bb9af7"
   invalid: "#565f89"

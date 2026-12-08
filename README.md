@@ -168,6 +168,35 @@ so nvim inside the container can hand over to tmux when it reaches its edge spli
 It also needs a `tmux` binary in the image. `TMUX_PANE` changes with every pane, so with
 `docker exec` pass it again each time: `docker exec -it -e TMUX -e TMUX_PANE <container> bash`
 
+## PTUScript in Vim on another machine (without these dotfiles)
+
+The Vim plugin of [tree-sitter-ptuscript](https://github.com/Pierre-Mollard/tree-sitter-ptuscript)
+is three files. Copying them into `~/.vim` is the strict minimum, and works with any Vim
+(also Vim 7.4 on RHEL 7, which has no packages):
+
+```sh
+for d in ftdetect ftplugin syntax; do
+  mkdir -p ~/.vim/$d
+  curl -fsSLo ~/.vim/$d/ptuscript.vim \
+    https://raw.githubusercontent.com/Pierre-Mollard/tree-sitter-ptuscript/main/vim/$d/ptuscript.vim
+done
+```
+
+and in `~/.vimrc` (often already on through the system vimrc; `filetype plugin on` gives `--` comments):
+
+```vim
+syntax on
+filetype plugin on
+```
+
+Optional, the same Tokyo Night colors as Neovim (only applied with a tokyonight colorscheme):
+
+```sh
+mkdir -p ~/.vim/after/syntax
+curl -fsSLo ~/.vim/after/syntax/ptuscript.vim \
+  https://raw.githubusercontent.com/Pierre-Mollard/dotfiles/main/stow/vim/.vim/after/syntax/ptuscript.vim
+```
+
 ## Git diff tools
 
 `git diff`, `git log -p`, `git show` and `git add -p` go through **delta** (syntax highlighting, line numbers,

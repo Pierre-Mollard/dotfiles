@@ -246,4 +246,7 @@ source "$HOME/.config/starship/prompt.zsh"
 
 # opencode
 export PATH=/home/pierre/.opencode/bin:$PATH
-eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv zsh)"
+# Homebrew only where it is installed (not in containers or on Arch)
+if [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
+  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv zsh)"
+fi
