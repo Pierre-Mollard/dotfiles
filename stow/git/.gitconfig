@@ -1,3 +1,33 @@
 [user]
 	email = 58636597+Pierre-Mollard@users.noreply.github.com
 	name = Pierre Mollard
+
+# delta: syntax-highlighted pager for diff/log/show (falls back to less without it).
+# Git runs these through sh, so machines without delta keep working.
+[core]
+	pager = "if command -v delta >/dev/null 2>&1; then delta; else less; fi"
+[interactive]
+	diffFilter = "if command -v delta >/dev/null 2>&1; then delta --color-only; else cat; fi"
+[delta]
+	navigate = true                 # n / N jump between files
+	line-numbers = true
+	# Tokyo Night: bat's theme (stow package bat, needs `bat cache --build`) for the code,
+	# folke/tokyonight.nvim extras/delta colours for the added/removed lines.
+	syntax-theme = tokyonight_night
+	minus-style                   = syntax "#4a272f"
+	minus-non-emph-style          = syntax "#4a272f"
+	minus-emph-style              = syntax "#713137"
+	minus-empty-line-marker-style = syntax "#4a272f"
+	line-numbers-minus-style      = "#914c54"
+	plus-style                    = syntax "#243e4a"
+	plus-non-emph-style           = syntax "#243e4a"
+	plus-emph-style               = syntax "#2c5a66"
+	plus-empty-line-marker-style  = syntax "#243e4a"
+	line-numbers-plus-style       = "#449dab"
+	line-numbers-zero-style       = "#3b4261"
+
+# difftastic: structural (syntax-aware) diff, on demand: git dft / dlog / dshow
+[alias]
+	dft = -c diff.external=difft diff
+	dlog = -c diff.external=difft log -p --ext-diff
+	dshow = -c diff.external=difft show --ext-diff

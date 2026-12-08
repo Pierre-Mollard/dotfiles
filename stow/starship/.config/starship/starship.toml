@@ -7,12 +7,12 @@ command_timeout = 1000
 # One line, single-space separated: modules before the path carry a trailing
 # space, modules after it a leading one, so every profile starts flush. The prompt symbol is
 # appended by prompt.zsh, which also picks it by vi mode and exit status.
-format = "$container$os${custom.os_version}$hostname$directory$git_branch$cmd_duration$sudo"
+format = "$container$os${env_var.DOTFILES_OS_VERSION}$hostname$directory$git_branch$cmd_duration$sudo"
 
 # The zsh renderer tries these in order when the line would wrap, and falls
 # back to the bare symbol when none fits.
 [profiles]
-no_git = "$container$os${custom.os_version}$hostname$directory$cmd_duration$sudo"
+no_git = "$container$os${env_var.DOTFILES_OS_VERSION}$hostname$directory$cmd_duration$sudo"
 no_os = "$container$hostname$directory$cmd_duration$sudo"
 directory = "$directory$cmd_duration$sudo"
 
@@ -30,10 +30,9 @@ black = '#090c0c'
 accent = '#2ac3de'
 comment = '#737aa2'
 
-[custom.os_version]
-command = "awk -F= '/^VERSION_ID=/{gsub(/\"/,\"\",$2); print $2}' /etc/os-release"
-when = "test -f /etc/os-release"
-format = '[$output ](fg:comment)'
+# OS version (e.g. 24.04), set by prompt.zsh once per shell from /etc/os-release.
+[env_var.DOTFILES_OS_VERSION]
+format = '[$env_value ](fg:comment)'
 
 [os]
 disabled = false

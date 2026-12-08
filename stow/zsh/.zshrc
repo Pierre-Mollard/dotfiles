@@ -181,16 +181,28 @@ if command -v fzf >/dev/null 2>&1; then
   fi
   # Tokyo Night colours (from folke/tokyonight's fzf extra). bg:-1 keeps the
   # terminal background, so it follows tmux's transparent mode (prefix + a).
+  # Same arrows as the shell prompt: ❯ for the prompt and the current line,
+  # ❱ for multi-select marks.
   # Arrow, marks and spinner use the tmux theme accent (orange in Tokyo Night),
   # read when the shell starts: a theme picked with prefix + T shows in new shells
   fzf_accent="#ff9e64"
   [[ -n $TMUX ]] && fzf_accent=$(tmux show-option -gqv @pmo_accent_primary 2>/dev/null)
   [[ -n $fzf_accent ]] || fzf_accent="#ff9e64"
-  export FZF_DEFAULT_OPTS="--color=bg+:#283457,bg:-1,gutter:-1,fg:#c0caf5 \
+  # Current-line bar: 15% of the accent mixed into the background (#1a1b26),
+  # #3c2f2f for the Tokyo Night orange. Non-hex accents keep the selection blue.
+  fzf_selected="#283457"
+  if [[ $fzf_accent =~ '^#[0-9a-fA-F]{6}$' ]]; then
+    fzf_selected=$(printf '#%02x%02x%02x' \
+      $(( (0x1a * 85 + 0x${fzf_accent[2,3]} * 15 + 50) / 100 )) \
+      $(( (0x1b * 85 + 0x${fzf_accent[4,5]} * 15 + 50) / 100 )) \
+      $(( (0x26 * 85 + 0x${fzf_accent[6,7]} * 15 + 50) / 100 )))
+  fi
+  export FZF_DEFAULT_OPTS="--prompt='❯ ' --pointer='❯' --marker='❱' \
+--color=bg+:$fzf_selected,bg:-1,gutter:-1,fg:#c0caf5 \
 --color=hl:#2ac3de,hl+:#2ac3de,query:#c0caf5:regular,prompt:#2ac3de \
 --color=pointer:$fzf_accent,marker:$fzf_accent,spinner:$fzf_accent,info:#545c7e \
 --color=border:#27a1b9,scrollbar:#27a1b9,header:#ff9e64,separator:#ff9e64"
-  unset fzf_accent
+  unset fzf_accent fzf_selected
   # fd lists files faster and skips .gitignore'd ones
   if command -v fd >/dev/null 2>&1; then
     export FZF_CTRL_T_COMMAND='fd --type f --hidden --exclude .git'

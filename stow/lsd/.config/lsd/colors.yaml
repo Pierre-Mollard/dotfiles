@@ -1,0 +1,39 @@
+# Tokyo Night (night) palette for lsd's own columns.
+user: "#bb9af7"
+group: "#7dcfff"
+permission:
+  read: "#9ece6a"
+  write: "#e0af68"
+  exec: "#f7768e"
+  exec-sticky: "#bb9af7"
+  no-access: "#565f89"
+  octal: "#7dcfff"
+  acl: "#7dcfff"
+  context: "#7dcfff"
+date:
+  hour-old: "#c0caf5"
+  day-old: "#a9b1d6"
+  older: "#737aa2"
+size:
+  none: "#565f89"
+  small: "#9ece6a"
+  medium: "#e0af68"
+  large: "#ff9e64"
+inode:
+  valid: "#bb9af7"
+  invalid: "#565f89"
+links:
+  valid: "#7dcfff"
+  invalid: "#565f89"
+tree-edge: "#565f89"
+git-status:
+  default: "#565f89"
+  unmodified: "#565f89"
+  ignored: "#565f89"
+  new-in-index: "#9ece6a"
+  new-in-workdir: "#9ece6a"
+  typechange: "#e0af68"
+  deleted: "#f7768e"
+  renamed: "#9ece6a"
+  modified: "#e0af68"
+  conflicted: "#f7768e"

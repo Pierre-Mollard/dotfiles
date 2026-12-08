@@ -136,8 +136,20 @@ stow
 
 ## Windows Terminal setup
 
-Background color with tokyonight : #16161e
+Background color with tokyonight : #1a1b26 (same as WezTerm)
 Configuration source: <https://github.com/jiyometrik/tokyonight-windows-terminal/tree/master>
+
+## WezTerm on Windows
+
+Config: `configurations/wezterm.lua`.
+
+No installer or admin rights needed: download the portable zip from
+<https://wezterm.org/install/windows.html>, unzip it anywhere in your user folder and run `wezterm-gui.exe`.
+It does not update itself (or use `scoop install wezterm` from the `extras` bucket, also user mode).
+
+Config lookup: <https://wezterm.org/config/files.html>. Use `%USERPROFILE%\.wezterm.lua` or point
+`WEZTERM_CONFIG_FILE` at it. A `wezterm.lua` next to the exe also works ("thumb drive mode"),
+but upstream only recommends that when running from a USB stick.
 
 ## Docker
 
@@ -156,13 +168,49 @@ so nvim inside the container can hand over to tmux when it reaches its edge spli
 It also needs a `tmux` binary in the image. `TMUX_PANE` changes with every pane, so with
 `docker exec` pass it again each time: `docker exec -it -e TMUX -e TMUX_PANE <container> bash`
 
-TODO: sync the theme of all stuffs
+## Git diff tools
 
-- WEZTERM (theme)
-- TMUX (theme)
-- STARSHIP (theme)
-- ZSH (LS_COLOR with vivid)
-- NEOVIM (theme)
-- VIM (theme)
+`git diff`, `git log -p`, `git show` and `git add -p` go through **delta** (syntax highlighting, line numbers,
+`n` / `N` to jump between files). Without delta installed, git falls back to `less`.
 
-TEST: in testing:  alternating starship prompt color (may be annoying long term, will see)
+**difftastic** compares code by its syntax instead of line by line, so moved, re-indented or re-wrapped code
+shows only what really changed. It is used on demand through these aliases (stow package `git`):
+
+| Alias | Difftastic version of | Shows | Examples |
+|---|---|---|---|
+| `git dft` | `git diff` | uncommitted changes, or the difference between two points | `git dft`, `git dft --staged`, `git dft main` |
+| `git dlog` | `git log -p` | the history, each commit with its diff | `git dlog -3`, `git dlog -- path/to/file` |
+| `git dshow` | `git show` | one commit and its diff (last commit by default) | `git dshow`, `git dshow a1b2c3d` |
+
+`git log` and `git show` only use an external diff tool with `--ext-diff`, which is why `dlog` and `dshow` add it.
+Difftastic output is for reading only: it cannot be applied as a patch.
+
+## Colors
+
+Target theme everywhere: Tokyo Night (night), background `#1a1b26`.
+
+| Tool | Where (stow package or file) | How the colors are set | Tokyo Night? |
+|---|---|---|---|
+| WezTerm | `configurations/wezterm.lua` (not stowed) | Built-in "Tokyo Night" scheme, `TERMINAL_BG` for the tab bar | yes |
+| Windows Terminal | `configurations/windows-terminal.json` (not stowed, copy to Windows) | "Tokyo Night Custom" scheme on the Ubuntu profile | yes |
+| Ghostty | `ghostty` | `theme = TokyoNight Night` | yes |
+| tmux | `tmux` | `@flavor 'tokyonight-night'` loads `themes/tokyonight-night_tmux.conf`; `prefix + T` picks another | yes |
+| Starship | `starship` | `palette = "tokyo-night-cyan"` in `starship.toml`; prompt symbol colors in `prompt.zsh` | yes |
+| zsh | `zsh` | Autosuggestion grey, fzf `--color` in `FZF_DEFAULT_OPTS`, completion menu from `LS_COLORS` | yes |
+| fzf (Ctrl-R, Ctrl-T, Alt-C, tmux pickers) | `zsh` + `tmux` | `FZF_DEFAULT_OPTS` in `.zshrc`: folke's Tokyo Night colors, pointer/marker in the tmux theme accent, `❯` prompt and pointer like the shell prompt; the tmux pickers (`project-picker.sh`, `prefix + T`) set the same symbols | yes |
+| `LS_COLORS` (ls, lsd, fd, tree, zsh completion) | `vivid` + `zsh` | `vivid generate tokyonight-night` in `.zshrc`, theme in `.config/vivid/themes/` | yes |
+| lsd | `lsd` | File types from `LS_COLORS`; dates, sizes, permissions from `.config/lsd/colors.yaml` (`theme: custom`) | yes |
+| bat (`cat`) | `bat` | `--theme="tokyonight_night"` in `.config/bat/config`, theme in `.config/bat/themes/`; needs `bat cache --build` (done by `install.sh`) | yes |
+| delta (git diff/log/show pager) | `git` | `[delta]` in `.gitconfig`: `syntax-theme = tokyonight_night` from bat's cache, added/removed line colors from folke/tokyonight.nvim `extras/delta`; falls back to `less` without delta | yes |
+| difftastic (`git dft`, `dlog`, `dshow`) | `git` | No config: uses the terminal's ANSI colors, so the terminal's Tokyo Night palette | yes |
+| Neovim (LazyVim) | `nvim` | `tokyonight = true` in `lua/plugins/themes.lua` | yes |
+| Neovim lite | `nvim-lite` | `colorscheme tokyonight` in `after/plugin/tokyonight.lua` | yes |
+| Vim | `vim` | `colorscheme tokyonight-night`, vendored in `.vim/colors/` from folke/tokyonight.nvim | yes |
+| Zellij | `zellij` | `theme "tokyonight_night"` in `config.kdl`, theme in `.config/zellij/themes/` (from folke/tokyonight.nvim) | yes |
+| Claude Code | `claude` | `"theme": "custom:tokyonight"`, theme in `.claude/themes/`; status line palette in `statusline.py` | yes |
+| opencode | `opencode` | `tokyonight-custom` theme in `.config/opencode/themes/` | yes |
+| pi | `pi` | `"theme": "tokyonight-night"` in `.pi/agent/settings.json` | yes |
+| Waybar (Hyprland) | `hyprland` | Tokyo Night hex colors in `waybar/style.css` | yes |
+
+Agents, Neovim and Vim draw their own colors: they ignore `LS_COLORS`, and tmux only passes colors through.
+

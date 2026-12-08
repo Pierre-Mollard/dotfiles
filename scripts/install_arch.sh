@@ -7,9 +7,12 @@ sudo pacman -S --needed \
   base-devel cmake ninja gdb \
   clang rust rust-analyzer \
   neovim git ripgrep fd tree-sitter-cli \
+  bat git-delta difftastic \
   curl unzip nodejs npm
 
 # base-devel includes GCC, Make and pkgconf; rust includes Cargo and rustfmt.
+# git-delta is the git pager, difftastic the on-demand structural diff (git dft);
+# bat provides the tokyonight_night theme delta uses (install.sh builds its cache).
 # clang provides clangd. LazyVim's Mason installs the Lua, Bash, CMake,
 # JSON and Markdown servers when Neovim starts.
 

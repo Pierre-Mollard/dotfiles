@@ -1,9 +1,29 @@
 # Inside a container the container name replaces the hostname: starship.toml
 # hides $hostname whenever this variable is set (to anything, even empty).
+# Both variables are recomputed in every new shell and never trusted from the
+# parent environment, so they describe this machine even after ssh, inside a
+# container, or in a tmux pane whose server started somewhere else.
 if [[ -e /.dockerenv || -e /run/.containerenv || -e /run/host/container-manager \
       || -n ${container:-} ]]; then
   export DOTFILES_IN_CONTAINER=1
+else
+  unset DOTFILES_IN_CONTAINER
 fi
+
+# OS version for the prompt, read once here instead of on every prompt.
+unset DOTFILES_OS_VERSION
+() {
+  local line
+  [[ -r /etc/os-release ]] || return
+  for line in "${(@f)$(</etc/os-release)}"; do
+    if [[ $line == VERSION_ID=* ]]; then
+      line=${line#VERSION_ID=}
+      line=${line//[\"\']/}
+      [[ -n $line ]] && export DOTFILES_OS_VERSION=$line
+      return
+    fi
+  done
+}
 
 # Render with the current terminal width on every prompt expansion, including
 # resizes. No generated configs, width thresholds, or right-hand prompt.

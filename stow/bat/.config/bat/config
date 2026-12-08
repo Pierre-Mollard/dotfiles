@@ -1,0 +1,3 @@
+# Tokyo Night theme from folke/tokyonight.nvim extras/sublime (Apache-2.0).
+# After stowing: bat cache --build
+--theme="tokyonight_night"

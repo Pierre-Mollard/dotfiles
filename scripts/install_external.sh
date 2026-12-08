@@ -59,6 +59,10 @@ fi
 ## Rust components
 rustup component add rust-analyzer rust-src rustfmt clippy
 
+## Diff tools: delta (git pager) and difftastic (git dft); bat holds the theme delta uses.
+## cargo rather than apt: apt has an old delta and no difftastic, and this works on any distro.
+cargo install --locked bat git-delta difftastic
+
 ## LS_COLORS theme
 apt install vivid
 

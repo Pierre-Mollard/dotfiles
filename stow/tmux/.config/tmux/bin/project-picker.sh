@@ -14,6 +14,8 @@ roots=${TMUX_PROJECT_ROOTS:-$HOME/projects}
 layout_script="$HOME/projects/dotfiles/scripts/tmux_basic_session.sh"
 accent=$(tmux show-option -gqv @pmo_accent_primary)
 [ -n "$accent" ] || accent="#ff9e64"
+# current-line bar: the accent mixed into the background, like FZF_DEFAULT_OPTS
+selected=$("$(dirname "$0")/fzf-selected-bg.sh" "$accent")
 
 list() {
   # open sessions first, except the hidden scratch ones (prefix + `)
@@ -29,8 +31,8 @@ list() {
 }
 
 choice=$(
-  list | fzf --layout=reverse --no-sort --prompt="Project> " \
-    --color="prompt:$accent,pointer:$accent,marker:$accent,spinner:$accent,border:$accent"
+  list | fzf --layout=reverse --no-sort --prompt="Project ❯ " --pointer=❯ --marker=❱ \
+    --color="bg+:$selected,prompt:$accent,pointer:$accent,marker:$accent,spinner:$accent,border:$accent"
 ) || exit 0
 
 kind=${choice%% *}

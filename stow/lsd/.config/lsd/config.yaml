@@ -1,0 +1,5 @@
+# File and folder names keep their colors from LS_COLORS (vivid, tokyonight-night).
+# Everything else (permissions, dates, sizes...) comes from colors.yaml.
+color:
+  when: auto
+  theme: custom

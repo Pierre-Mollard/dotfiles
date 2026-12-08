@@ -16,7 +16,7 @@ syntax on
 set mouse=a
 set termguicolors      " Add this for truecolor if terminal supports
 " colorscheme habamax      " Reliable dark builtin
-colorscheme catppuccin_frappe      " Reliable dark builtin
+colorscheme tokyonight-night  " vendored in ~/.vim/colors (folke/tokyonight.nvim)
 hi Normal ctermbg=NONE  " Transparent fallback
 hi Search ctermfg=Black
 

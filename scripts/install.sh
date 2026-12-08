@@ -6,7 +6,12 @@ PROJECT_DIR=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
 DOTFILES_DIR="$PROJECT_DIR/stow"
 TARGET_DIR="${HOME}"
 
-stow --dir="$DOTFILES_DIR" --target="$TARGET_DIR" git tmux vim nvim zellij starship docker zsh vivid opencode claude ghostty
+stow --dir="$DOTFILES_DIR" --target="$TARGET_DIR" git tmux vim nvim zellij starship docker zsh vivid lsd bat opencode claude ghostty
+
+# bat only sees themes in ~/.config/bat/themes after rebuilding its cache
+if command -v bat >/dev/null 2>&1; then
+  bat cache --build >/dev/null
+fi
 
 # NOTE: only ssh config copy because of secrets...
 mkdir -p $TARGET_DIR/.ssh
