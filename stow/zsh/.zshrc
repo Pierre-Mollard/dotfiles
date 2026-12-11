@@ -111,6 +111,18 @@ bindkey -v
 # both bound alone and start a longer binding wait for this, like Esc and arrows
 KEYTIMEOUT=1
 
+# Bracketed paste: a paste arrives wrapped in \e[200~ ... \e[201~. If its start
+# comes split (WSL/conpty, ssh), the 10ms above runs out after the Esc, which
+# switches to Normal mode and then reads "[200~" and the text as vi commands.
+# Catch that leftover in Normal mode: go back to Insert where the cursor was
+# (Esc moved it one left, hence vi-add-next) and paste as usual
+_vicmd-bracketed-paste() {
+  zle vi-add-next
+  zle bracketed-paste
+}
+zle -N _vicmd-bracketed-paste
+bindkey -M vicmd '[200~' _vicmd-bracketed-paste
+
 # Avoid typing lag
 ZSH_AUTOSUGGEST_USE_ASYNC=1
 # Check history first, fall back to completion
