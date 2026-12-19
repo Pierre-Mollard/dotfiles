@@ -107,12 +107,13 @@ compdef _files source .
 # Vi motions
 export ZVM_CURSOR_STYLE_ENABLED=false
 bindkey -v
-# Esc switches to Normal mode at once (10ms instead of 0.4s). Only keys that are
-# both bound alone and start a longer binding wait for this, like Esc and arrows
-KEYTIMEOUT=1
+# Esc switches to Normal mode at once (50ms instead of 0.4s). Only keys that are
+# both bound alone and start a longer binding wait for this, like Esc and arrows.
+# Not lower: a paste arriving in pieces (ssh) gets cut at any gap longer than this
+KEYTIMEOUT=5
 
 # Bracketed paste: a paste arrives wrapped in \e[200~ ... \e[201~. If its start
-# comes split (WSL/conpty, ssh), the 10ms above runs out after the Esc, which
+# comes split (WSL/conpty, ssh), the 50ms above runs out after the Esc, which
 # switches to Normal mode and then reads "[200~" and the text as vi commands.
 # Catch that leftover in Normal mode: go back to Insert where the cursor was
 # (Esc moved it one left, hence vi-add-next) and paste as usual
@@ -122,6 +123,15 @@ _vicmd-bracketed-paste() {
 }
 zle -N _vicmd-bracketed-paste
 bindkey -M vicmd '[200~' _vicmd-bracketed-paste
+# Same for the end: after a 50ms gap inside a paste, zsh stops waiting for
+# \e[201~ and reads it as keys. Esc goes to Normal mode on the last character and
+# ~ swaps its case ("hello" becomes "hellO"). Swallow it and stay in Insert mode
+_vicmd-paste-end() { zle vi-add-next }
+_viins-paste-end() { : }
+zle -N _vicmd-paste-end
+zle -N _viins-paste-end
+bindkey -M vicmd '[201~' _vicmd-paste-end
+bindkey -M viins '^[[201~' _viins-paste-end
 
 # Avoid typing lag
 ZSH_AUTOSUGGEST_USE_ASYNC=1
@@ -166,8 +176,10 @@ for keymap in viins vicmd; do
   bindkey -M $keymap '^[[1;3C' emacs-forward-word  # Alt+Right
   bindkey -M $keymap '^[[H' beginning-of-line      # Home
   bindkey -M $keymap '^[OH' beginning-of-line
+  bindkey -M $keymap '^[[1~' beginning-of-line     # Home inside tmux
   bindkey -M $keymap '^[[F' end-of-line            # End
   bindkey -M $keymap '^[OF' end-of-line
+  bindkey -M $keymap '^[[4~' end-of-line           # End inside tmux
   bindkey -M $keymap '^[[3;5~' kill-word           # Ctrl+Delete
 done
 bindkey '^?' backward-delete-char # Backspace past where Insert mode started
