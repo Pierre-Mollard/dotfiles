@@ -21,6 +21,7 @@ autoload -Uz add-zsh-hook
 _history_command_exists() {
   local auto_cd_enabled=$options[autocd]
   emulate -L zsh
+  setopt extended_glob no_nomatch
   local -a words
   local word cmd
   local assignment='^[A-Za-z_][A-Za-z0-9_]*='
@@ -31,7 +32,11 @@ _history_command_exists() {
     [[ $word =~ $assignment ]] && continue
     # Don't evaluate expansions or try to validate subshells/comments.
     [[ $word == *'$'* || $word == *'`'* || $word == '(' || $word == '#'* ]] && return 0
+    # Don't parse redirections, as in >out cmd or 2>err cmd.
+    [[ $word == [0-9]#[\<\>]* ]] && return 0
     cmd=${(Q)word}
+    # whence and -d don't expand a leading ~ (~/bin/tool, ~/projects).
+    [[ $word == '~'* ]] && cmd=${~word}
     whence -- "$cmd" >/dev/null 2>&1 && return 0
     # AUTO_CD allows a directory name instead of a command.
     if [[ $auto_cd_enabled == on ]]; then
@@ -233,6 +238,36 @@ if command -v fzf >/dev/null 2>&1; then
     export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
   fi
 fi
+
+# Modern CLI replacements with automatic fallbacks. Here and not in .zprofile, so
+# non-login shells (`refresh`) get them too. No rg for grep: its flags differ (-E, -r...)
+unalias ls grep cat cp 2>/dev/null
+
+ls() {
+  if command -v lsd >/dev/null 2>&1; then
+    command lsd --color=auto "$@"
+  else
+    command ls --color=auto "$@"
+  fi
+}
+
+cat() {
+  if command -v bat >/dev/null 2>&1; then
+    command bat --color=auto --paging=never "$@"
+  else
+    command cat "$@"
+  fi
+}
+
+cp() {
+  if command -v xcp >/dev/null 2>&1; then
+    command xcp "$@"
+  else
+    command cp "$@"
+  fi
+}
+
+grep() { command grep --color=auto "$@" }
 
 alias refresh="exec zsh"
 if command -v lsd >/dev/null 2>&1; then

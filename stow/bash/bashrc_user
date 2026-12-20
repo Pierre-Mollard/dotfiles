@@ -52,7 +52,7 @@ ls() {
 
 cat() {
   if command -v bat >/dev/null 2>&1; then
-    command bat --color=always --paging=never "$@"
+    command bat --color=auto --paging=never "$@"
   else
     command cat "$@"
   fi
@@ -66,10 +66,7 @@ cp() {
   fi
 }
 
+# No rg here: its flags differ (-E, -r...)
 grep() {
-  if command -v rg >/dev/null 2>&1; then
-    command rg --color=auto "$@"
-  else
-    command grep --color=auto "$@"
-  fi
+  command grep --color=auto "$@"
 }

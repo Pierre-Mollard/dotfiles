@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 sudo apt install zsh zsh-autosuggestions zsh-syntax-highlighting
 chsh -s $(which zsh)
 
