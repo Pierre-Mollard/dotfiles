@@ -116,7 +116,7 @@ Hyprland, run `waybar` to preview the bar without logging out.
 To generate keys for Github :
 
 ```bash
-ssh-keygen -t ed25519 -C "pierre.mollard19@orange.fr"
+ssh-keygen -t ed25519 -C "pierre.mollard@proton.me"
 ```
 
 - Choose a name (prompted with ssh)

@@ -60,7 +60,7 @@ set wrap
 set linebreak
 
 " Always display the status bar (bottom)
-set laststatus=1
+set laststatus=2
 
 " Incremental search
 set ignorecase

@@ -6,7 +6,7 @@ PROJECT_DIR=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
 DOTFILES_DIR="$PROJECT_DIR/stow"
 TARGET_DIR="${HOME}"
 
-stow --dir="$DOTFILES_DIR" --target="$TARGET_DIR" git tmux vim nvim zellij starship docker zsh vivid lsd bat opencode claude ghostty
+stow --dir="$DOTFILES_DIR" --target="$TARGET_DIR" git tmux vim nvim nvim-lite zellij starship docker zsh vivid lsd bat opencode claude ghostty
 
 # bat only sees themes in ~/.config/bat/themes after rebuilding its cache
 if command -v bat >/dev/null 2>&1; then
@@ -14,8 +14,15 @@ if command -v bat >/dev/null 2>&1; then
 fi
 
 # NOTE: only ssh config copy because of secrets...
-mkdir -p $TARGET_DIR/.ssh
-ln -sf $DOTFILES_DIR/ssh/config $TARGET_DIR/.ssh/config
+mkdir -p "$TARGET_DIR/.ssh"
+# Keep a config that was already there (a regular file, not our link)
+ssh_config="$TARGET_DIR/.ssh/config"
+if [ -f "$ssh_config" ] && [ ! -L "$ssh_config" ]; then
+  backup="$ssh_config.bak.$(date +%Y%m%d%H%M%S)"
+  mv "$ssh_config" "$backup"
+  echo "Existing ssh config saved to $backup"
+fi
+ln -sf "$DOTFILES_DIR/ssh/config" "$ssh_config"
 
 # NOTE: bash file are meant to be cherry-pick by hand based on local configuration
 
