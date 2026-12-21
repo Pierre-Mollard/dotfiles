@@ -243,3 +243,9 @@ Target theme everywhere: Tokyo Night (night), background `#1a1b26`.
 
 Agents, Neovim and Vim draw their own colors: they ignore `LS_COLORS`, and tmux only passes colors through.
 
+## License
+
+MIT, see [LICENSE](LICENSE). Third-party files (the LazyVim starter in `stow/nvim`, color themes)
+remain under their original licenses.
+
+This is my personal config, shared as is. Feel free to copy or fork it, but I don't accept pull requests.
