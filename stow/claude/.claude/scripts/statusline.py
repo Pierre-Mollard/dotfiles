@@ -32,8 +32,9 @@ import sys
 import time
 
 # Columns kept free on the right: Claude Code pads the row and shows its own
-# notifications there. Raise it if the right part wraps or gets cut.
-RIGHT_MARGIN = 4
+# notifications there (4), and the /buddy pet takes 14 more, not deducted from
+# $COLUMNS. Raise it if the right part wraps or gets cut; 4 is enough without a buddy.
+RIGHT_MARGIN = 4 + 14
 BAR_WIDTH = 16
 CACHE_DIR = os.path.expanduser("~/.cache/claude")
 STATE_VERSION = 2  # bump when ContextBreakdown's cached state changes shape
