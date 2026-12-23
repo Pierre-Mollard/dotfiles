@@ -21,12 +21,15 @@ printf '%sHyprland shortcuts%s\nSuper = Windows key\n' "$heading" "$reset"
 
 section 'Windows and session'
 shortcut 'Super + Q'                'Open Ghostty'
+shortcut 'Super + Space'            'Open the app launcher (hyprlauncher)'
 shortcut 'Super + C'                'Close focused window'
 shortcut 'Super + V'                'Toggle floating for focused window'
 shortcut 'Super + Arrow keys'       'Focus a window in that direction'
+shortcut 'Super + Shift + Arrows'   'Move focused window in that direction'
 shortcut 'Super + Left mouse drag'  'Move a window'
 shortcut 'Super + Right mouse drag' 'Resize a window'
 shortcut 'Super + M'                'Exit Hyprland (log out)'
+shortcut 'Super + ?'                'Show this list in a popup'
 
 section 'Workspaces'
 shortcut 'Super + 1-9, 0'         'Switch to workspace 1–10 (0 = 10)'
@@ -43,3 +46,10 @@ shortcut 'Scroll over Vol'               'Adjust speaker volume'
 shortcut 'Click Vol'                     'Toggle speaker mute'
 shortcut 'Scroll over Bright'            'Adjust screen brightness'
 shortcut 'Click Wi-Fi / Wired / Offline' 'Open the network manager (nmtui)'
+
+# Opened by Super+? in its own window: wait for a key, then close.
+if [[ $1 == --popup ]]; then
+    printf '\n%sPress any key to close%s' "$heading" "$reset"
+    printf '\e[?25l'
+    read -rsk 1
+fi

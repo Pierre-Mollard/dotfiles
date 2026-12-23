@@ -28,6 +28,9 @@ hl.config({
     },
 })
 
+-- Speed is a duration in units of 100 ms (default 8): lower is faster.
+hl.animation({ leaf = "global", enabled = true, speed = 2.5, bezier = "default" })
+
 hl.on("hyprland.start", function()
     hl.exec_cmd("waybar")
     hl.exec_cmd("hyprpaper")
@@ -39,12 +42,27 @@ hl.env("TERMINAL", terminal)
 local mod = "SUPER"
 
 hl.bind(mod .. " + Q", hl.dsp.exec_cmd(terminal))
+hl.bind(mod .. " + SPACE", hl.dsp.exec_cmd("hyprlauncher"))
+-- Super+? (Shift+/): shortcut list in a small floating terminal, any key closes it.
+local help_class = "dotfiles.help.hyprland"
+hl.window_rule({
+    name = "help-popup",
+    match = { class = "^dotfiles\\.help\\.hyprland$" },
+    float = true,
+    center = true,
+})
+hl.bind(mod .. " + SHIFT + slash", hl.dsp.exec_cmd(
+    "ghostty --class=" .. help_class .. " --font-size=11 --window-width=74 --window-height=34"
+        .. " -e ~/projects/dotfiles/scripts/help_hyprland.zh --popup"
+))
+
 hl.bind(mod .. " + C", hl.dsp.window.close())
 hl.bind(mod .. " + M", hl.dsp.exit())
 hl.bind(mod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 
 for _, direction in ipairs({ "left", "right", "up", "down" }) do
     hl.bind(mod .. " + " .. direction, hl.dsp.focus({ direction = direction }))
+    hl.bind(mod .. " + SHIFT + " .. direction, hl.dsp.window.move({ direction = direction }))
 end
 
 for workspace = 1, 10 do

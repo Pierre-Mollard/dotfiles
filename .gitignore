@@ -1,9 +1,12 @@
 stow/docker/.docker/buildx
 stow/docker/.docker/.token*
 
-# claude code: only settings.json / CLAUDE.md are tracked, never local state or creds
-stow/claude/.claude/settings.local.json
-stow/claude/.claude/.credentials.json
+# claude code: only our own config is tracked, never local state or creds
+/stow/claude/.claude/*
+!/stow/claude/.claude/CLAUDE.md
+!/stow/claude/.claude/settings.json
+!/stow/claude/.claude/scripts/
+!/stow/claude/.claude/themes/
 /.claude/
 
 # Pi writes machine-local state into settings.json; track only the template.
