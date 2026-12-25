@@ -141,8 +141,18 @@ detect_distro() {
 # The C tools (compiler, cmake, clang) are there to build the cargo programs.
 # ---------------------------------------------------------------------------
 
+# One broken repository, for example an old PPA, makes "update" fail even when all
+# the others are fine. So only warn: if something needed is really missing, the
+# "install" that comes after will fail and stop the script.
+update_apt_lists() {
+  if ! sudo apt-get update; then
+    echo "A repository could not be read (see the error above), continuing without it." >&2
+    echo "If you don't need it anymore, remove its file in /etc/apt/sources.list.d" >&2
+  fi
+}
+
 install_packages_debian() {
-  sudo apt-get update
+  update_apt_lists
 
   # "install" also updates the packages that are already installed
   sudo apt-get install --yes \
@@ -195,11 +205,11 @@ install_packages_arch() {
   sudo pacman --sync --refresh --sysupgrade --needed \
     zsh zsh-autosuggestions zsh-syntax-highlighting \
     stow git curl github-cli tmux neovim \
-    fzf bat git-delta difftastic tree-sitter-cli vivid lsd starship
+    fzf bat git-delta difftastic tree-sitter-cli vivid lsd starship ripgrep fd
 
   # An older version of this script used cargo on Arch too. Those copies come
   # first in PATH and would never be updated again, so point them out.
-  for program in tmux nvim fzf bat delta difft tree-sitter vivid lsd starship; do
+  for program in tmux nvim fzf bat delta difft tree-sitter vivid lsd starship rg fd; do
     program_path=$(command -v "$program")
     case "$program_path" in
     "$HOME"/*)
@@ -271,7 +281,7 @@ install_github_cli_debian() {
     sudo tee "$repo_file" >/dev/null
 
   # Read the new repository, then install or update gh
-  sudo apt-get update
+  update_apt_lists
   sudo apt-get install --yes gh
 }
 
@@ -303,6 +313,8 @@ install_cargo_programs() {
     vivid           # LS_COLORS theme
     lsd             # ls replacement (ls, l, ll, la)
     starship        # prompt
+    ripgrep         # rg: search in files, used by Neovim
+    fd-find         # fd: find files, used by Neovim
   )
 
   # cargo only builds the ones that are missing or have a newer version.
