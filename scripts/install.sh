@@ -1,5 +1,17 @@
 #!/bin/sh
+#
+# Links the configs of this repo into the home folder with stow. It can be run
+# again at any time, for example after a "git pull": it adds the new links,
+# removes the ones whose file is gone, and leaves the others alone.
+#
+#   1. bash scripts/install_external.sh   programs
+#   2. bash scripts/install.sh            links to the configs (this script)
+
+# Stop at the first error, and on a variable that isn't set
 set -eu
+
+# bat is installed here by cargo. It is not in PATH yet on a new machine.
+export PATH="$HOME/.cargo/bin:$PATH"
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 PROJECT_DIR=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
@@ -12,7 +24,7 @@ BACKUP_DIR="$TARGET_DIR/.dotfiles-backup/$(date +%Y%m%d%H%M%S)"
 
 # Before moving anything
 if ! command -v stow >/dev/null 2>&1; then
-  echo "stow is not installed" >&2
+  echo "stow is not installed, run scripts/install_external.sh first" >&2
   exit 1
 fi
 
@@ -92,12 +104,25 @@ backup_conflicts() {
     done
 }
 
+# clone_or_update <url> <folder>
+clone_or_update() {
+  if [ -d "$2/.git" ]; then
+    # Being offline is not a reason to stop: the current copy still works
+    if ! git -C "$2" pull --ff-only; then
+      echo "Could not update $2, keeping the current version" >&2
+    fi
+  else
+    git clone --depth 1 "$1" "$2"
+  fi
+}
+
 trap restore_backup EXIT
 for package in $PACKAGES; do
   backup_conflicts "$package"
 done
+# --restow also removes links to files that are no longer in this repo
 # shellcheck disable=SC2086 # one argument per package
-stow --dir="$DOTFILES_DIR" --target="$TARGET_DIR" $PACKAGES
+stow --restow --dir="$DOTFILES_DIR" --target="$TARGET_DIR" $PACKAGES
 trap - EXIT
 
 # bat only sees themes in ~/.config/bat/themes after rebuilding its cache
@@ -118,20 +143,13 @@ ln -sf "$DOTFILES_DIR/ssh/config" "$ssh_config"
 
 # NOTE: bash file are meant to be cherry-pick by hand based on local configuration
 
-# clone tokyonight in the nvim-lite cache
-mkdir -p ~/.local/share/nvim-lite/site/pack/colors/start/tokyonight.nvim
-dir="$HOME/.local/share/nvim-lite/site/pack/colors/start/tokyonight.nvim/"
-if [ -d $dir ] && [ -z "$(ls -A "$dir")" ]; then
-  git clone https://github.com/folke/tokyonight.nvim "$dir"
-fi
+# Tokyo Night for nvim-lite, which loads it as a plain Vim package
+clone_or_update https://github.com/folke/tokyonight.nvim \
+  "$HOME/.local/share/nvim-lite/site/pack/colors/start/tokyonight.nvim"
 
 # PTUScript syntax for Vim (vim/ folder of tree-sitter-ptuscript, loaded by .vimrc).
 # Only when there is no local checkout in ~/projects; Neovim installs its parser by itself.
-ptu_dir="$HOME/.local/share/tree-sitter-ptuscript"
 if [ ! -d "$HOME/projects/tree-sitter-ptuscript" ]; then
-  if [ -d "$ptu_dir/.git" ]; then
-    git -C "$ptu_dir" pull --ff-only
-  else
-    git clone --depth 1 https://github.com/Pierre-Mollard/tree-sitter-ptuscript "$ptu_dir"
-  fi
+  clone_or_update https://github.com/Pierre-Mollard/tree-sitter-ptuscript \
+    "$HOME/.local/share/tree-sitter-ptuscript"
 fi

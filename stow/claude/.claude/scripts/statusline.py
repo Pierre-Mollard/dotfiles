@@ -6,17 +6,21 @@ Claude Code runs this after each message update, passing a JSON payload on stdin
 left and a right-aligned part (width from $COLUMNS, set by Claude Code):
 
   󰚩 Opus 5.5 󰓅 high · ( 63k  5.2k  1.2k) 󰓾 91%            dotfiles  main · +12 -3
-  󰍛 ▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱ 34% 68k/200k [󰒓 12k  25k  1k 󰍡 30k]    󰥔 5h 2% 󰑐 4h40m · 󰃭 7d 82% 󰑐 3d5h
+  󰍛 ▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱ 34% 136k/400k [󰒓 12k  25k  1k 󰍡 98k]    󰥔 5h 2% 󰑐 4h40m · 󰃭 7d 82% 󰑐 3d5h
 
 Line 1: last request tokens: cache reads (), fresh input (), output (),
 then the session's prompt cache hit rate (󰓾).
 
-Line 2: the context bar is split like /context: system prompt (󰒓), built-in
-tools (), MCP tools (󰐱), memory files (), messages (󰍡). That split isn't in
-the payload, so it's estimated from the transcript (see ContextBreakdown): the
-system prompt and tool definitions are logged there, and their sizes in chars
-are scaled to tokens using the first request's real token count. Messages are
-the rest of the used tokens. Use /context when the exact numbers matter.
+Line 2: context used, out of the auto-compact window (like /context), not the
+model's full window: 100% is when Claude Code compacts. /autocompact changes it.
+The bar is split like /context: system prompt (󰒓), built-in tools (), MCP
+tools (󰐱), memory files (), messages (󰍡). That split isn't in the payload,
+so it's estimated from the transcript (see ContextBreakdown): the system prompt
+and tool definitions are logged there, and their sizes in chars are scaled to
+tokens using the first request's real token count. Messages are the rest of the
+used tokens. Use /context when the exact numbers matter.
+
+In a narrow pane the least useful parts are dropped first (see fit).
 
 Rate limits (`rate_limits`) only exist for Pro/Max logins, after the first API
 response. The 5h window is also cached to ~/.cache/claude/usage as
@@ -37,7 +41,9 @@ import time
 RIGHT_MARGIN = 4 + 14
 BAR_WIDTH = 16
 CACHE_DIR = os.path.expanduser("~/.cache/claude")
-STATE_VERSION = 2  # bump when ContextBreakdown's cached state changes shape
+STATE_VERSION = 3  # bump when ContextBreakdown's cached state changes shape
+AUTO_WINDOW = 400_000  # Claude Code's default auto-compact window on 1M models
+TOKENS_PER_CHAR = 0.35  # usual ratio, for sessions that can't give their own
 
 RESET = "\033[0m"
 
@@ -129,6 +135,18 @@ def align(left, right):
     return left + " " * max(gap, 3) + right
 
 
+def fit(*variants):
+    """Align the first (left, right) that fits on one row, from fullest to barest."""
+    try:
+        room = int(os.environ.get("COLUMNS", "")) - RIGHT_MARGIN
+    except ValueError:
+        return align(*variants[0])
+    for left, right in variants:
+        if visible_len(left) + (3 + visible_len(right) if right else 0) <= room:
+            break
+    return align(left, right)
+
+
 class ContextBreakdown:
     """Estimate /context's categories from the session transcript (JSONL).
 
@@ -136,8 +154,10 @@ class ContextBreakdown:
     definitions), the extra system/user blocks of the first request (the rest of
     the system prompt, CLAUDE.md / memory reminders) and every response's usage.
     The first response's input tokens cover exactly that first request, which
-    gives the chars -> tokens ratio. This format is internal to Claude Code, so
-    anything unexpected just leaves the breakdown out.
+    gives the chars -> tokens ratio. A resumed or forked session starts with a copy
+    of the old messages, which its first request sends too but doesn't log: the
+    ratio is then off, and TOKENS_PER_CHAR is used. This format is internal to
+    Claude Code, so anything unexpected just leaves the breakdown out.
 
     The transcript is read incrementally: state and file offset are cached per
     session in ~/.cache/claude/ctx/<session_id>.json.
@@ -211,7 +231,10 @@ class ContextBreakdown:
                     self.s["first_chars"][k] = v
         elif first and b'"api-request-blob"' in line:
             msg = json.loads(line).get("message") or {}
-            for block in msg.get("content") or []:
+            content = msg.get("content") or []
+            if isinstance(content, str):  # plain text message
+                content = [{"text": content}]
+            for block in content:
                 text = block.get("text") or ""
                 if msg.get("role") == "system":
                     key = "system_extra"  # system prompt sent as a message (env, skills...)
@@ -220,7 +243,7 @@ class ContextBreakdown:
                 else:
                     key = "messages"
                 self.s["first_chars"][key] += len(text)
-        elif first and b'"usage"' in line and b'"assistant"' in line:
+        elif first and self.s["shape"] and b'"usage"' in line and b'"assistant"' in line:
             d = json.loads(line)
             if d.get("type") == "assistant" and not d.get("isSidechain"):
                 u = (d.get("message") or {}).get("usage") or {}
@@ -243,6 +266,8 @@ class ContextBreakdown:
         if not base or not shape or not sum(chars.values()):
             return None
         ratio = base / sum(chars.values())  # tokens per char
+        if not 0.2 < ratio < 0.5:
+            ratio = TOKENS_PER_CHAR
         out = {k: shape[k] * ratio for k in ("system", "tools", "mcp")}
         out["system"] += chars["system_extra"] * ratio
         out["memory"] = chars["memory"] * ratio
@@ -265,7 +290,7 @@ def cache_five_hour(win):
     pct, reset = round(win.get("used_percentage") or 0), int(win.get("resets_at") or 0)
     try:
         os.makedirs(CACHE_DIR, exist_ok=True)
-        tmp = os.path.join(CACHE_DIR, "usage.tmp")
+        tmp = os.path.join(CACHE_DIR, f"usage.{os.getpid()}.tmp")  # one per running session
         with open(tmp, "w") as f:
             f.write(f"{pct} {reset}\n")
         os.replace(tmp, os.path.join(CACHE_DIR, "usage"))  # atomic for tmux
@@ -282,6 +307,7 @@ def line_session(d):
     if d.get("fast_mode"):
         left += f" {ORANGE}{ICON['fast']} fast{RESET}"
 
+    short = left
     cur = (d.get("context_window") or {}).get("current_usage")
     if cur:
         fresh = (cur.get("input_tokens") or 0) + (cur.get("cache_creation_input_tokens") or 0)
@@ -300,11 +326,31 @@ def line_session(d):
     branch = git_branch(cwd)
     if branch:
         right += f" {CYAN}{ICON['branch']} {branch}{RESET}"
+    short_right = right
     cost = d.get("cost") or {}
     added, removed = cost.get("total_lines_added") or 0, cost.get("total_lines_removed") or 0
     if added or removed:
         right += f"{SEP}{GREEN}+{added}{RESET} {RED}-{removed}{RESET}"
-    return align(left, right)
+    return fit((left, right), (left, short_right), (short, short_right), (short, ""))
+
+
+def compact_window(used, pct, size):
+    """The auto-compact window, which used_percentage counts against.
+
+    The payload only has the model's full window (size), so it's worked out from the
+    rounded percentage: a known window if one matches, else the roundest number.
+    """
+    if not used or not pct:
+        return size
+    low, high = used / (pct + 1) * 100, used / (pct - 0.5) * 100
+    for known in (size, AUTO_WINDOW):
+        if low <= known <= high:
+            return known
+    for step in (100_000, 50_000, 10_000, 1000):
+        n = round(used / pct * 100 / step) * step
+        if low <= n <= high:
+            return min(n, size)
+    return size
 
 
 def context_bar(parts, used, size):
@@ -328,6 +374,7 @@ def line_usage(d):
     used = ctx.get("total_input_tokens") or 0
     pct = ctx.get("used_percentage")
     pct = pct if pct is not None else used / size * 100
+    size = compact_window(used, pct, size)
 
     parts = None
     if used and d.get("session_id") and d.get("transcript_path"):
@@ -335,6 +382,7 @@ def line_usage(d):
 
     left = (f"{ICON['ctx']} {context_bar(parts, used, size)} {level_color(pct)}{pct:.0f}%{RESET} "
             f"{tokens(used)}{GREY}/{tokens(size)}{RESET}")
+    short = left
     if parts:
         # second-tier info: grey numbers, icons in their bar color
         legend = " ".join(f"{color}{icon}{GREY} {tokens(parts[key])}"
@@ -342,7 +390,7 @@ def line_usage(d):
                           if key != "mcp" or parts[key])
         left += f" {GREY}[{legend}{GREY}]{RESET}"
 
-    right = []
+    right, short_right = [], []
     limits = d.get("rate_limits") or {}
     now = time.time()
     for key, label in (("five_hour", "5h"), ("seven_day", "7d")):
@@ -353,10 +401,12 @@ def line_usage(d):
             cache_five_hour(win)
         p = win.get("used_percentage") or 0
         seg = f"{level_color(p)}{ICON[label]} {label} {p:.0f}%{RESET}"
+        short_right.append(seg)
         if win.get("resets_at"):
             seg += f" {GREY}{ICON['reset']} {duration(win['resets_at'] - now)}{RESET}"
         right.append(seg)
-    return align(left, SEP.join(right))
+    right, short_right = SEP.join(right), SEP.join(short_right)
+    return fit((left, right), (left, short_right), (short, right), (short, short_right), (short, ""))
 
 
 def main():

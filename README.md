@@ -7,6 +7,30 @@ If copied then sourced in the main bashrc, then add a dot '.' before the filenam
 
 Careful, some bashrc like omarchy source the main configuration themselves.
 
+## Install or update a machine
+
+From the root of this repo, as your regular user:
+
+```bash
+bash scripts/install_external.sh   # programs
+bash scripts/install.sh            # links to the configs
+```
+
+Both can be run again at any time: run them after a `git pull` to update a machine.
+`install_external.sh` detects Debian/Ubuntu, Fedora, Red Hat 9 and 10, and Arch (and
+distros based on them, like Mint, Rocky or Manjaro).
+
+- The first run builds the Rust programs, which can take 10 to 30 minutes
+- Neovim and tmux are the latest official releases from GitHub (from pacman on Arch).
+  Close Neovim before an update. A running tmux keeps its old version until all its
+  sessions are closed
+- If tmux (or `gh`, on Debian/Ubuntu) was installed with Homebrew, that copy is updated
+- On Arch it updates the whole system, pacman asks before doing it
+- On Red Hat it turns on EPEL, the extra repository that has stow and gh
+- `install.sh` moves files that are in the way to `~/.dotfiles-backup/`
+- The commit count in the tmux bar needs a GitHub token, see the notes in
+  `stow/tmux/.config/tmux/bin/github-commits.sh`
+
 ## File tree
 
 This is how the dotfiles are mapped from this repo to the new environmemt:

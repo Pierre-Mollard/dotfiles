@@ -153,9 +153,13 @@ if [ -f /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]; th
     source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
     source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 elif [ -f /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]; then
-    # Ubuntu/Debian paths
+    # Ubuntu/Debian/Fedora paths
     source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
     source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+elif [ -f "$HOME/.local/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh" ]; then
+    # Red Hat and unsupported distros: cloned by scripts/install_external.sh
+    source "$HOME/.local/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh"
+    source "$HOME/.local/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 fi
 
 # Clear suggestion when navigating history. Must come after sourcing
@@ -198,6 +202,12 @@ bindkey '^[d' kill-word           # Alt+D delete next word
 bindkey '^[.' insert-last-word    # Alt+. last argument of previous command
 # Word motions stop at '/' like bash (zsh's default treats a path as one word)
 WORDCHARS=${WORDCHARS//\/}
+
+# Programs installed for this user, like fzf just below. Ubuntu already adds this
+# folder in ~/.profile, Fedora and Red Hat don't.
+if [[ ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
+  export PATH="$HOME/.local/bin:$PATH"
+fi
 
 # fzf: Ctrl+R fuzzy history, Ctrl+T insert a file path, Alt+C cd into a folder.
 # After the bindings above so it replaces their Ctrl+R. fzf 0.48+ has --zsh,
@@ -309,3 +319,4 @@ export PATH=/home/pierre/.opencode/bin:$PATH
 if [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
   eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv zsh)"
 fi
+export PATH="$HOME/.cargo/bin:$PATH"
